@@ -33,6 +33,27 @@ All notable changes to DockSec are documented in this file.
   have their own pages, with details on what they check, why they matter,
   examples of risky configurations, and how to fix them. (#314)
 
+- **A new exploit chain, `chain-shared-volume-escalation`, detects escalation
+  through a shared volume.** It fires when an internet-facing service mounts a
+  volume writable and a service that is not exposed mounts the same named volume
+  or host path. The chain is HIGH when the second service runs as root and
+  mounts the volume writable, and CRITICAL when the second service is privileged
+  or mounts the Docker socket, even with a read-only mount. See the exploit
+  chains page for details and known limitations. (#331)
+
+- **`--export-vex FILE` writes the active ignore-file waivers as an OpenVEX
+  document.** Each CVE waiver becomes a `not_affected` statement for the image
+  or Dockerfile, with its reason as the impact statement and its expiry in the
+  status notes. Expired waivers are left out, and waivers whose id is not a CVE
+  are skipped with a warning. DockSec exits after writing the file, so no scan
+  runs. (#336)
+
+- **Added a case study of the Full Stack FastAPI Template to the website.** It
+  lists the build and scan commands, source commit, image digests and scanner
+  versions, so the scan can be reproduced. It reports 426 findings and a
+  security score of 35/100, and explains the findings and the limits of the
+  scan. (#334)
+
 ### Removed
 
 - **The deprecated `--skip-ai-scoring` flag and its `skip_ai_scoring` config key
@@ -63,6 +84,12 @@ All notable changes to DockSec are documented in this file.
   from a source checkout, use `pip install .[ai]` instead of `pip install -r
   requirements.txt`. The CI guides now live on the documentation site, which
   also gains a GitHub Actions page with an example workflow. (#318)
+
+- **The README and website examples now pin the 2026.12.26 release.** The
+  container image tag, GitHub Action ref and pre-commit `rev` in the README, the
+  CI guides and the getting-started page, plus the version shown on the website,
+  moved up from 2026.12.25. Copy-pasted examples now use the latest release.
+  (#368)
 
 ### Fixed
 
@@ -139,6 +166,25 @@ All notable changes to DockSec are documented in this file.
 - **Links and the demo GIF in the README were broken on the PyPI project page.**
   Relative links resolved against pypi.org, so all 9 now point at GitHub. The
   PyPI page shows the fix starting with the next release. (#326)
+
+- **The exploit chains documentation page was corrected and completed.** The
+  page on the documentation site now lists all four chains, uses the two-service
+  lateral-movement example with the correct rule severities, and includes real
+  output from `examples/compose/docker-compose-insecure.yml`. The duplicate
+  `docs/exploit-chains.md` was removed. (#329)
+
+- **An unquoted YAML timestamp as a waiver expiration date crashed the
+  ignore-file loader.** The loader raised a TypeError when comparing it with
+  today's date. Such an entry is now skipped with the existing invalid-date
+  warning, and the other entries in the file are still loaded. (#349)
+
+- **The install hint for a missing Hadolint or Trivy named a script that does
+  not exist.** It told you to run `python setup_external_tools.py`, which failed
+  with `can't open file`. It now says `python -m docksec.setup_external_tools`.
+  The Hadolint hint also names the release asset for each architecture,
+  including `hadolint-Linux-arm64`, instead of only the x86_64 one, and asks you
+  to check the published `checksums.sha256` before putting the binary on `PATH`.
+  (#378)
 
 ## 2026.12.26
 
